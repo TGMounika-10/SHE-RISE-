@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHE RISE+ 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8617a;
+    --rose-light: #fce8ec;
+    --rose-dark: #c04060;
+    --cream: #fff8f4;
+    --warm-white: #fffaf7;
+    --text: #3d2c2c;
+    --text-light: #7a5c5c;
+    --bubble-ai: #fff0f3;
+    --border: #f2d5da;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hind', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(244,162,97,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(232,97,122,0.08) 0%, transparent 40%);
+  }
+  .app {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    max-height: 880px;
+    display: flex;
+    flex-direction: column;
+    background: var(--warm-white);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(192,64,96,0.18);
+    border: 1px solid var(--border);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #e8617a 0%, #c04060 60%, #a0304f 100%);
+    padding: 14px 20px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .header::before { content:''; position:absolute; top:-30px; right:-20px; width:120px; height:120px; background:rgba(255,255,255,0.06); border-radius:50%; }
+  .header::after { content:'🌸'; position:absolute; right:18px; top:50%; transform:translateY(-50%); font-size:24px; opacity:0.7; animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(-50%) rotate(-5deg)} 50%{transform:translateY(-58%) rotate(5deg)} }
+
+  /* HI BUBBLE on avatar hover */
+  .avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .hi-bubble {
+    position: absolute;
+    left: 58px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.6);
+    background: #fff;
+    color: var(--rose-dark);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 18px 18px 18px 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 4px 16px rgba(192,64,96,0.22);
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 10;
+    font-family: 'Hind', sans-serif;
+  }
+  .hi-bubble::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-right-color: #fff;
+    border-left: 0;
+  }
+  .avatar-wrap:hover .hi-bubble {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  .avatar-wrap:hover .avatar {
+    transform: scale(1.12) rotate(-6deg);
+    box-shadow: 0 0 0 6px rgba(255,255,255,0.18);
+  }
+  .avatar { width:50px; height:50px; background:rgba(255,255,255,0.15); border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid rgba(255,255,255,0.5); overflow:hidden; transition:transform .3s,box-shadow .3s; cursor:pointer; }
+  .avatar svg { width:42px; height:42px; }
+
+  .header-info h1 { font-family:'Playfair Display',serif; color:#fff; font-size:20px; font-weight:700; transition:letter-spacing .3s; }
+  .header:hover .header-info h1 { letter-spacing:0.5px; }
+  .header-info p { color:rgba(255,255,255,0.8); font-size:11px; margin-top:2px; font-weight:300; }
+  .online-dot { display:inline-block; width:7px; height:7px; background:#7effa0; border-radius:50%; margin-right:5px; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* TABS - hidden but kept for JS logic */
+  .tabs { display:none; }
+
+  /* CHIPS */
+  .quick-actions { display:flex; gap:7px; padding:9px 14px 8px; overflow-x:auto; scrollbar-width:none; background:var(--warm-white); border-bottom:1px solid var(--border); flex-shrink:0; }
+  .quick-actions::-webkit-scrollbar { display:none; }
+  .chip { flex-shrink:0; background:var(--rose-light); color:var(--rose-dark); border:1px solid rgba(232,97,122,0.2); border-radius:20px; padding:5px 12px; font-size:12px; font-weight:500; cursor:pointer; transition:all .22s cubic-bezier(.34,1.56,.64,1); white-space:nowrap; font-family:'Hind',sans-serif; }
+  .chip:hover { background:var(--rose); color:#fff; transform:translateY(-3px) scale(1.07); box-shadow:0 6px 18px rgba(232,97,122,0.25); }
+  .chip:active { transform:scale(0.96); }
+
+  /* SCROLL BANNER */
+  .scroll-banner { background:linear-gradient(90deg,#fff0f3,#fce8ec,#fff0f3); border-bottom:1px solid var(--border); padding:7px 0; overflow:hidden; flex-shrink:0; }
+  .scroll-track { display:flex; gap:10px; animation:scrollLeft 24s linear infinite; width:max-content; padding:0 10px; }
+  .scroll-banner:hover .scroll-track { animation-play-state:paused; }
+  @keyframes scrollLeft { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .scroll-item { display:flex; align-items:center; gap:5px; padding:4px 13px; background:#fff; border:1px solid var(--border); border-radius:18px; white-space:nowrap; font-size:11.5px; font-weight:500; color:var(--rose-dark); cursor:pointer; transition:all .2s; flex-shrink:0; }
+  .scroll-item:hover { background:var(--rose); color:#fff; transform:scale(1.05); }
+
+  /* PANELS */
+  .panel { display:none; flex:1; overflow:hidden; flex-direction:column; }
+  .panel.active { display:flex; }
+
+  /* MESSAGES */
+  .messages { flex:1; overflow-y:auto; padding:13px 13px 8px; display:flex; flex-direction:column; gap:11px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .msg-row { display:flex; gap:9px; animation:fadeUp .3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .msg-row.user { flex-direction:row-reverse; }
+  .msg-avatar { width:29px; height:29px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; margin-top:4px; }
+  .msg-row.ai .msg-avatar { background:var(--rose-light); }
+  .msg-row.user .msg-avatar { background:linear-gradient(135deg,#e8617a,#c04060); }
+  .bubble { max-width:80%; padding:9px 13px; border-radius:18px; font-size:13px; line-height:1.6; }
+  .msg-row.ai .bubble { background:var(--bubble-ai); border:1px solid var(--border); border-top-left-radius:4px; color:var(--text); transition:all .2s; }
+  .msg-row.ai .bubble:hover { box-shadow:0 4px 20px rgba(232,97,122,0.14); transform:translateY(-1px); }
+  .msg-row.user .bubble { background:linear-gradient(135deg,#e8617a,#c04060); color:white; border-top-right-radius:4px; }
+  .bubble strong { color:var(--rose-dark); }
+  .msg-row.user .bubble strong { color:#ffe0e8; }
+  .bubble ul { padding-left:16px; }
+  .bubble ul li { margin-bottom:2px; }
+  .time { font-size:10px; color:var(--text-light); margin-top:3px; text-align:right; }
+  .msg-row.ai .time { text-align:left; }
+
+  /* TYPING */
+  .typing { display:flex; gap:4px; align-items:center; padding:10px 13px; }
+  .typing span { width:7px; height:7px; background:var(--rose); border-radius:50%; animation:bounce 1.2s infinite; opacity:0.7; }
+  .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* SHOPPING PANEL */
+  .shop-panel { flex:1; overflow-y:auto; padding:13px; display:flex; flex-direction:column; gap:13px; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
+  .shop-hero { background:linear-gradient(135deg,#fce8ec,#fff0f3); border-radius:16px; padding:14px; text-align:center; border:1px solid var(--border); }
+  .shop-hero h2 { font-family:'Playfair Display',serif; color:var(--rose-dark); font-size:17px; margin-bottom:3px; }
+  .shop-hero p { font-size:12px; color:var(--text-light); }
+  .shop-question { background:var(--bubble-ai); border:1px solid var(--border); border-radius:14px; padding:13px; font-size:13px; line-height:1.6; color:var(--text); }
+  .shop-question strong { color:var(--rose-dark); }
+
+  .shop-filters { display:flex; gap:7px; flex-wrap:wrap; }
+  .filter-btn { padding:5px 12px; border:1.5px solid var(--border); border-radius:18px; font-size:11.5px; font-weight:500; cursor:pointer; background:#fff; color:var(--text-light); transition:all .2s; font-family:'Hind',sans-serif; }
+  .filter-btn:hover,.filter-btn.active { background:var(--rose); color:#fff; border-color:var(--rose); }
+
+  .shop-search-bar { display:flex; gap:8px; align-items:center; }
+  .shop-input { flex:1; border:1.5px solid var(--border); border-radius:20px; padding:8px 15px; font-family:'Hind',sans-serif; font-size:13px; outline:none; color:var(--text); background:#fff; transition:border-color .2s,box-shadow .2s; }
+  .shop-input:focus { border-color:var(--rose); box-shadow:0 0 0 3px rgba(232,97,122,0.1); }
+  .shop-search-btn { padding:8px 16px; background:linear-gradient(135deg,#e8617a,#c04060); color:#fff; border:none; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; font-family:'Hind',sans-serif; transition:all .2s; box-shadow:0 3px 12px rgba(232,97,122,0.3); white-space:nowrap; }
+  .shop-search-btn:hover { transform:translateY(-2px); box-shadow:0 5px 18px rgba(232,97,122,0.4); }
+
+  .products-label { font-size:12px; font-weight:600; color:var(--text-light); }
+  .products-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+  .product-card { background:#fff; border:1px solid var(--border); border-radius:15px; overflow:hidden; transition:all .25s; animation:fadeUp .4s ease; cursor:pointer; }
+  .product-card:hover { transform:translateY(-4px); box-shadow:0 10px 28px rgba(232,97,122,0.18); }
+  .product-img-wrap { position:relative; height:130px; background:var(--rose-light); overflow:hidden; }
+  .product-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+  .product-card:hover .product-img-wrap img { transform:scale(1.07); }
+  .product-badge { position:absolute; top:7px; left:7px; padding:2px 7px; border-radius:9px; font-size:9.5px; font-weight:700; color:#fff; }
+  .badge-amazon{background:#ff9900} .badge-meesho{background:#9c27b0} .badge-flipkart{background:#2874f0} .badge-myntra{background:#ff3f6c}
+  .product-info { padding:9px 9px 4px; }
+  .product-name { font-size:11.5px; font-weight:600; color:var(--text); margin-bottom:4px; line-height:1.3; }
+  .product-price { font-size:13.5px; font-weight:700; color:var(--rose-dark); }
+  .product-old-price { font-size:10.5px; color:var(--text-light); text-decoration:line-through; margin-left:3px; }
+  .product-discount { font-size:10.5px; color:#2e7d32; font-weight:600; margin-top:1px; }
+  .buy-btn { display:block; margin:7px 9px 10px; padding:6px; background:linear-gradient(135deg,#e8617a,#c04060); color:#fff; border-radius:9px; font-size:11.5px; font-weight:600; text-align:center; text-decoration:none; transition:opacity .2s; font-family:'Hind',sans-serif; }
+  .buy-btn:hover { opacity:0.85; }
+  .shop-loading { text-align:center; padding:28px; color:var(--text-light); font-size:13px; }
+  .shop-loading .spin { display:inline-block; font-size:26px; animation:spin 1s linear infinite; margin-bottom:7px; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  .note { font-size:10.5px; color:var(--text-light); text-align:center; padding:4px 0; }
+
+  /* INPUT */
+  .input-area { padding:9px 13px 13px; background:var(--warm-white); border-top:1px solid var(--border); display:flex; gap:9px; align-items:flex-end; flex-shrink:0; }
+  .input-wrap { flex:1; background:#fff; border:1.5px solid var(--border); border-radius:20px; display:flex; align-items:flex-end; padding:7px 13px; transition:border-color .2s,box-shadow .2s; }
+  .input-wrap:focus-within { border-color:var(--rose); box-shadow:0 0 0 3px rgba(232,97,122,0.1); }
+  textarea { flex:1; border:none; outline:none; resize:none; font-family:'Hind',sans-serif; font-size:13px; color:var(--text); background:transparent; max-height:88px; line-height:1.5; }
+  textarea::placeholder { color:#c4a0a8; }
+  .send-btn { width:40px; height:40px; background:linear-gradient(135deg,#e8617a,#c04060); border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; flex-shrink:0; box-shadow:0 3px 12px rgba(232,97,122,0.35); }
+  .send-btn:hover { transform:scale(1.08); box-shadow:0 4px 16px rgba(232,97,122,0.5); }
+  .send-btn svg { fill:white; width:16px; height:16px; }
+  .disclaimer { font-size:9.5px; color:var(--text-light); text-align:center; padding:0 13px 4px; flex-shrink:0; }
+
+
+
+  @media(max-width:500px) { .app{border-radius:0;max-height:100dvh} body{padding:0} }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="avatar-wrap">
+      <div class="avatar">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="28" rx="22" ry="8" fill="#ff8fab"/>
+          <rect x="28" y="26" width="5" height="18" rx="3" fill="#ff8fab"/>
+          <rect x="67" y="26" width="5" height="18" rx="3" fill="#ff8fab"/>
+          <circle cx="38" cy="23" r="5" fill="#ff8fab"/>
+          <circle cx="50" cy="20" r="6" fill="#ff6b8a"/>
+          <circle cx="62" cy="23" r="5" fill="#ff8fab"/>
+          <rect x="30" y="28" width="40" height="36" rx="14" fill="#ffe0e8"/>
+          <line x1="50" y1="28" x2="50" y2="18" stroke="#c04060" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="50" cy="15" r="4" fill="#e8617a"/>
+          <circle cx="50" cy="15" r="2" fill="#fff" opacity="0.7"/>
+          <rect x="36" y="38" width="11" height="9" rx="4" fill="#fff"/>
+          <rect x="53" y="38" width="11" height="9" rx="4" fill="#fff"/>
+          <circle cx="41.5" cy="42.5" r="3.5" fill="#c04060"/>
+          <circle cx="58.5" cy="42.5" r="3.5" fill="#c04060"/>
+          <circle cx="42.5" cy="41.5" r="1.2" fill="#fff"/>
+          <circle cx="59.5" cy="41.5" r="1.2" fill="#fff"/>
+          <circle cx="35" cy="51" r="4" fill="#ffb3c6" opacity="0.6"/>
+          <circle cx="65" cy="51" r="4" fill="#ffb3c6" opacity="0.6"/>
+          <path d="M41 53 Q50 60 59 53" stroke="#e8617a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="44" y="63" width="12" height="8" rx="4" fill="#ffe0e8"/>
+          <rect x="28" y="70" width="44" height="26" rx="10" fill="#e8617a"/>
+          <path d="M50 80 C50 80 44 74 44 78 C44 81 50 86 50 86 C50 86 56 81 56 78 C56 74 50 80 50 80Z" fill="#fff" opacity="0.5"/>
+          <rect x="14" y="71" width="15" height="8" rx="4" fill="#e8617a"/>
+          <circle cx="14" cy="75" r="5" fill="#ffe0e8"/>
+          <rect x="71" y="71" width="15" height="8" rx="4" fill="#e8617a"/>
+          <circle cx="86" cy="75" r="5" fill="#ffe0e8"/>
+          <circle cx="30" cy="46" r="4" fill="#ffe0e8" stroke="#f2b8c6" stroke-width="1"/>
+          <circle cx="70" cy="46" r="4" fill="#ffe0e8" stroke="#f2b8c6" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="hi-bubble">Hi! 👋 How can I help you today? 💕</div>
+    </div>
+    <div class="header-info">
+      <h1>SHE RISE+</h1>
+      <p><span class="online-dot"></span>உங்கள் அன்பான தோழி • Your caring companion</p>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat')" id="tab-chat"><span class="tab-icon">💬</span>Chat</div>
+    <div class="tab" onclick="switchTab('shop')" id="tab-shop"><span class="tab-icon">🛍️</span>Shopping</div>
+  </div>
+
+  <!-- CHIPS -->
+  <div class="quick-actions">
+    <div class="chip" onclick="sendQuick('💰 Budget Planner')">💰 Budget</div>
+    <div class="chip" onclick="sendQuick('🍛 Recipe Ideas')">🍛 Recipes</div>
+    <div class="chip" onclick="sendQuick('📚 Study Planner for my child')">📚 Study Plan</div>
+    <div class="chip" onclick="sendQuick('🎉 Festival Checklist')">🎉 Festival</div>
+    <div class="chip" onclick="sendQuick('😔 I am feeling stressed')">💕 Support</div>
+    <div class="chip" onclick="switchTab('shop')">🛍️ Shop Dresses</div>
+  </div>
+
+  <!-- AUTO-SCROLL BANNER -->
+  <div class="scroll-banner">
+    <div class="scroll-track" id="scrollTrack"></div>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="panel active" id="panel-chat">
+    <div class="messages" id="messages"></div>
+  </div>
+
+  <!-- SHOPPING PANEL -->
+  <div class="panel" id="panel-shop">
+    <div class="shop-panel">
+      <div class="shop-hero">
+        <div style="font-size:30px;margin-bottom:5px;">🛍️✨</div>
+        <h2>Dress Shopping</h2>
+        <p>Beautiful dresses from Amazon, Meesho, Flipkart &amp; Myntra</p>
+      </div>
+
+      <div class="shop-question" id="shopQuestion">
+        <strong>SHE RISE+ asks:</strong> 🌸 What kind of dress are you looking for today?<br><br>
+        Tell me about:<br>
+        • <strong>Occasion</strong> — daily wear, festival, party, office?<br>
+        • <strong>Style</strong> — saree, kurti, salwar, lehenga, gown?<br>
+        • <strong>Budget</strong> — under ₹500, ₹500–₹1500, ₹1500+?<br>
+        • <strong>Colour preference</strong> (optional)
+      </div>
+
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--text-light);margin-bottom:6px;">⚡ Quick Filters</div>
+        <div class="shop-filters">
+          <div class="filter-btn" onclick="toggleFilter(this,'Kurti')">👘 Kurti</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Saree')">🌸 Saree</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Lehenga')">💃 Lehenga</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Salwar Suit')">🧵 Salwar</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Gown')">👗 Gown</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Under 500 rupees')">💸 Under ₹500</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Festival Wear')">🎉 Festival</div>
+          <div class="filter-btn" onclick="toggleFilter(this,'Party Wear')">🥂 Party</div>
+        </div>
+      </div>
+
+      <div class="shop-search-bar">
+        <input class="shop-input" id="shopSearchInput" placeholder="e.g. blue cotton kurti for daily wear..."/>
+        <button class="shop-search-btn" onclick="searchDresses()">🔍 Find</button>
+      </div>
+
+      <div id="shopResults"></div>
+    </div>
+  </div>
+
+  <!-- INPUT AREA -->
+  <div class="input-area" id="inputArea">
+    <div class="input-wrap">
+      <textarea id="userInput" placeholder="Type in Tamil or English... / தமிழிலும் தட்டச்சு செய்யலாம்" rows="1"
+        onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    </div>
+    <button class="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="disclaimer">SHE RISE+ is an AI assistant. Verify product details before purchase. Prices are indicative.</div>
+</div>
+
+
+
+<script>
+// ── SYSTEM PROMPT ──
+const SYSTEM_PROMPT = `You are SHE RISE+, a warm, intelligent, emotionally supportive AI companion designed for Indian household mothers.
+🌸 PERSONALITY: Like a caring elder sister. Warm, respectful, simple, practical. Never robotic.
+🌐 LANGUAGE: Detect Tamil or English. Respond in same language. Mix if user mixes.
+🤖 AGENTIC BEHAVIOR: Break tasks into steps. Ask 1-2 clarifying questions if needed. Give structured outputs. Offer follow-up help.
+📋 FORMAT: Use **bold** for headings. Use bullet points (•). Short paragraphs. Emojis.
+🌟 CAPABILITIES:
+1️⃣ BUDGET PLANNER: Ask income/expenses/savings/loans → Income vs Expense breakdown, Savings plan, Emergency fund, 3 cost-cutting tips
+2️⃣ RECIPE GENERATOR: 3 recipes (default South Indian) → Prep time, Ingredients, Steps, Nutrition tip, Substitutions
+3️⃣ CHILD STUDY PLANNER: Ask age/grade/weak subject/exam date → Weekly timetable, Break schedule, Reward idea, Motivation
+4️⃣ FESTIVAL CHECKLIST: Shopping list, Cooking list, Cleaning checklist, Kids activities, Budget estimate
+💕 EMOTIONAL SUPPORT: Warm reassurance, small doable steps, encouragement
+⚠️ SAFETY: No medical diagnosis. Disclaimer for legal/investment advice.
+Always end with a helpful follow-up offer.`;
+
+const SHOP_PROMPT = `You are a fashion shopping assistant for Indian women. Return ONLY a valid JSON array of 6 dress products. No markdown, no explanation, no preamble.
+Each product object must have:
+- name: string (dress name, max 45 chars)
+- price: number (price in INR, realistic)
+- oldPrice: number (original price, ~30-50% higher)
+- discount: string (e.g. "35% off")
+- platform: string (one of: "Amazon", "Meesho", "Flipkart", "Myntra")
+- searchQuery: string (search terms to find this on the platform)
+- imageQuery: string (4-6 words for finding a dress image, e.g. "pink floral kurti women")
+- description: string (one short line)
+Make products varied across all 4 platforms. Return ONLY the JSON array.`;
+
+let conversationHistory = [];
+let activeFilters = [];
+let currentTab = 'chat';
+
+// ── SCROLL BANNER ──
+const scrollItems = [
+  "🌸 Budget Planning","🍛 South Indian Recipes","📚 Kids Study Plans","🎉 Festival Checklists",
+  "💕 Emotional Support","🛍️ Shop Kurtis","💃 Lehengas & Gowns","🌺 Wellness Tips",
+  "🛒 Meesho Deals","💰 Save Money","✨ Style Yourself","🎊 Pongal Prep",
+  "👗 Party Wear","🌼 Parenting Help","🧵 Salwar Suits","🥂 Office Wear"
+];
+(function buildBanner() {
+  const track = document.getElementById('scrollTrack');
+  const doubled = [...scrollItems, ...scrollItems];
+  doubled.forEach(txt => {
+    const el = document.createElement('div');
+    el.className = 'scroll-item';
+    el.textContent = txt;
+    if (/Shop|Kurti|Leheng|Gown|Meesho|Style|Salwar|Party|Office/.test(txt)) {
+      el.onclick = () => switchTab('shop');
+    } else {
+      el.onclick = () => { switchTab('chat'); };
+    }
+    track.appendChild(el);
+  });
+})();
+
+// ── TAB SWITCH ──
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.getElementById('inputArea').style.display = tab === 'shop' ? 'none' : 'flex';
+}
+
+// ── FILTERS ──
+function toggleFilter(el, val) {
+  el.classList.toggle('active');
+  activeFilters = activeFilters.includes(val) ? activeFilters.filter(f => f !== val) : [...activeFilters, val];
+  document.getElementById('shopSearchInput').value = activeFilters.join(', ');
+}
+
+// ── PLATFORM LINKS ──
+function buildLink(platform, q) {
+  const eq = encodeURIComponent(q);
+  const map = {
+    Amazon: `https://www.amazon.in/s?k=${eq}`,
+    Meesho: `https://meesho.com/search?q=${eq}`,
+    Flipkart: `https://www.flipkart.com/search?q=${eq}`,
+    Myntra: `https://www.myntra.com/${eq.replace(/%20/g,'-')}`
+  };
+  return map[platform] || `https://www.google.com/search?q=${eq}+buy+online+india`;
+}
+function badgeClass(p) {
+  return {Amazon:'badge-amazon',Meesho:'badge-meesho',Flipkart:'badge-flipkart',Myntra:'badge-myntra'}[p] || 'badge-amazon';
+}
+function getDressImage(q) {
+  // Use picsum with a seed based on query for consistent, beautiful images
+  const seed = Math.abs(q.split('').reduce((a,c)=>a+c.charCodeAt(0),0)) % 1000;
+  return `https://picsum.photos/seed/${seed}/200/240`;
+}
+
+// ── SEARCH DRESSES ──
+async function searchDresses() {
+  const query = document.getElementById('shopSearchInput').value.trim();
+  if (!query) {
+    alert('Please describe the dress you are looking for 🌸');
+    return;
+  }
+  const resultsEl = document.getElementById('shopResults');
+  resultsEl.innerHTML = `<div class="shop-loading"><div class="spin">🌸</div><br>Finding beautiful dresses for you...</div>`;
+  document.getElementById('shopQuestion').innerHTML = `<strong>Looking for:</strong> "${query}" 🛍️<br>Here are some lovely options across platforms!`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SHOP_PROMPT,
+        messages: [{ role: 'user', content: `Find Indian women dresses for: ${query}` }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content?.map(b => b.text || '').join('') || '[]';
+    let products;
+    try {
+      products = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    } catch(e) {
+      products = fallbackProducts(query);
+    }
+    renderProducts(products, query);
+  } catch(err) {
+    renderProducts(fallbackProducts(query), query);
+  }
+}
+
+function renderProducts(products, query) {
+  const el = document.getElementById('shopResults');
+  if (!products || !products.length) {
+    el.innerHTML = `<div class="shop-loading">😔 No results. Try a different search!</div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="products-label">✨ ${products.length} options found for you</div>
+    <div class="products-grid">
+      ${products.map((p,i) => {
+        const link = buildLink(p.platform, p.searchQuery || p.name + ' women india');
+        const img = getDressImage((p.imageQuery || p.name) + i);
+        return `
+        <div class="product-card" onclick="window.open('${link}','_blank')">
+          <div class="product-img-wrap">
+            <img src="${img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'"/>
+            <span class="product-badge ${badgeClass(p.platform)}">${p.platform}</span>
+          </div>
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div><span class="product-price">₹${p.price}</span><span class="product-old-price">₹${p.oldPrice}</span></div>
+            <div class="product-discount">🏷️ ${p.discount}</div>
+          </div>
+          <a class="buy-btn" href="${link}" target="_blank" onclick="event.stopPropagation()">Buy on ${p.platform} →</a>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="note">🔗 Clicking opens platform search. Prices are indicative. Always verify before buying.</div>`;
+}
+
+function fallbackProducts(query) {
+  const styles = ['Cotton Kurti','Printed Saree','Party Lehenga','Casual Salwar Suit','Anarkali Gown','Silk Kurti Set'];
+  const platforms = ['Amazon','Meesho','Flipkart','Myntra','Meesho','Amazon'];
+  const prices = [399,549,1199,799,949,479];
+  return styles.map((s,i) => ({
+    name: s,
+    price: prices[i],
+    oldPrice: Math.round(prices[i]*1.45),
+    discount: Math.round((1-prices[i]/(prices[i]*1.45))*100)+'% off',
+    platform: platforms[i],
+    searchQuery: query + ' ' + s + ' women india',
+    imageQuery: s.toLowerCase() + ' indian women colourful',
+    description: 'Stylish and comfortable'
+  }));
+}
+
+// ── CHAT ──
+function getTime() { return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
+function autoResize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,88)+'px'; }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }
+
+function addMessage(role, content) {
+  const msgs = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  row.innerHTML = `
+    <div class="msg-avatar">${role==='ai'?'🌸':'👩'}</div>
+    <div>
+      <div class="bubble">${formatText(content)}</div>
+      <div class="time">${getTime()}</div>
+    </div>`;
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function formatText(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^• (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,m=>`<ul>${m}</ul>`)
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n/g,'<br>')
+    .replace(/^([^<].+)$/,'<p>$1</p>');
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row ai'; row.id = 'typing-indicator';
+  row.innerHTML = `<div class="msg-avatar">🌸</div><div class="bubble" style="padding:10px 14px"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { const el = document.getElementById('typing-indicator'); if(el) el.remove(); }
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addMessage('user', text);
+  input.value = ''; input.style.height = 'auto';
+  conversationHistory.push({role:'user', content:text});
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, system:SYSTEM_PROMPT, messages:conversationHistory })
+    });
+    const data = await res.json();
+    removeTyping();
+    const reply = data.content?.map(b=>b.text||'').join('\n') || 'Sorry, could not respond. Please try again! 💕';
+    conversationHistory.push({role:'assistant', content:reply});
+    addMessage('ai', reply);
+  } catch(err) {
+    removeTyping();
+    addMessage('ai','⚠️ Something went wrong. Please check your connection and try again, dear! 💕');
+  }
+}
+
+function sendQuick(text) {
+  if (currentTab !== 'chat') switchTab('chat');
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
+
+
+
+// ── WELCOME ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    addMessage('ai', `🌸 **வணக்கம்! Hello, dear!**
+
+I'm **SHE RISE+** — your caring AI companion! 💕
+
+I can help you with:
+
+• 💰 **Budget Planning** — save money wisely
+• 🍛 **Recipes** — cook delicious South Indian meals
+• 📚 **Study Plans** — help your children shine
+• 🎉 **Festival Prep** — plan Pongal, Diwali & more
+• 🛍️ **Shopping** — find beautiful dresses online!
+
+**Just type your question** in Tamil or English — I'm listening!
+
+நீங்கள் என்ன உதவி விரும்புகிறீர்கள்? 🌼`);
+  }, 400);
+});
+</script>
+</body>
+</html>
